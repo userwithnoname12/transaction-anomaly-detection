@@ -1,0 +1,610 @@
+/* ============================================================
+   COLOURS AND SETTINGS
+   Variables are written once here and reused everywhere with var(...).
+   To change the whole look, change the values below.
+   ============================================================ */
+:root {
+    --primary: #1f3b73;
+    --primary-dark: #162b57;
+    --primary-light: #2a4f9e;
+    --background: #f1f4f9;
+    --card-background: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+
+    --green: #28a745;
+    --yellow: #f0ad00;
+    --red: #dc3545;
+
+    --radius: 10px;
+    --shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+/* ============================================================
+   BASIC PAGE
+   ============================================================ */
+body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    background-color: var(--background);
+    color: var(--text);
+    line-height: 1.5;
+}
+
+h1 {
+    margin: 0 0 8px 0;
+    font-size: 28px;
+}
+
+h2 {
+    margin: 30px 0 12px 0;
+    font-size: 20px;
+}
+
+a {
+    color: var(--primary);
+}
+
+.subtitle {
+    margin: 0 0 20px 0;
+    color: var(--muted);
+}
+
+/* ============================================================
+   NAVIGATION BAR
+   ============================================================ */
+.navbar {
+    background-color: var(--primary);
+    color: white;
+    padding: 14px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;               /* on small screens, links drop below the title */
+    gap: 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.nav-title {
+    font-size: 19px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+}
+
+/* A small round decoration next to the title */
+.brand-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 10px;
+    border-radius: 50%;
+    background-color: #7fb0ff;
+}
+
+.nav-links a {
+    color: #dbe5ff;
+    text-decoration: none;
+    margin-left: 6px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+.nav-links a:hover {
+    background-color: var(--primary-light);
+    color: white;
+}
+
+/* The link of the page you are currently on */
+.nav-links a.active {
+    background-color: white;
+    color: var(--primary);
+    font-weight: 600;
+}
+
+/* ============================================================
+   MAIN CONTENT AREA AND FOOTER
+   ============================================================ */
+.container {
+    max-width: 1050px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.footer {
+    max-width: 1050px;
+    margin: 40px auto 30px auto;
+    padding: 15px 20px 0 20px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+.card {
+    background-color: var(--card-background);
+    padding: 25px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    max-width: 600px;
+}
+
+/* A card that uses the full width (for tables) */
+.card.wide {
+    max-width: none;
+    overflow-x: auto;
+}
+
+/* ============================================================
+   FORMS
+   ============================================================ */
+label {
+    display: block;
+    margin-top: 16px;
+    margin-bottom: 6px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cfd6e0;
+    border-radius: 6px;
+    font-size: 15px;
+    font-family: inherit;
+    box-sizing: border-box;
+    background-color: white;
+}
+
+/* Highlight the field you are typing in */
+input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(42, 79, 158, 0.15);
+}
+
+/* Fields placed side by side (they stack on narrow screens) */
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 15px;
+}
+
+/* Small grey help text under a field */
+.hint {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+button {
+    margin-top: 25px;
+    width: 100%;
+    padding: 12px;
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+button:hover {
+    background-color: var(--primary-light);
+}
+
+/* Link styled like a button */
+.link-button {
+    display: inline-block;
+    margin-right: 10px;
+    padding: 10px 18px;
+    background-color: var(--primary);
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: background-color 0.15s;
+}
+
+.link-button:hover {
+    background-color: var(--primary-light);
+}
+
+/* ============================================================
+   MESSAGES
+   ============================================================ */
+.message {
+    padding: 12px 15px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    max-width: 600px;
+}
+
+.message.success {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.message.error {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 11px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    vertical-align: top;
+}
+
+th {
+    background-color: #eef1f6;
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+tr:hover td {
+    background-color: #f8fafc;
+}
+
+/* View link + Delete button side by side */
+.actions {
+    white-space: nowrap;
+}
+
+.actions form {
+    display: inline;
+}
+
+.small-link {
+    margin-right: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Small red Delete button inside the table */
+.delete-btn {
+    margin: 0;
+    width: auto;
+    padding: 6px 12px;
+    font-size: 13px;
+    background-color: #c0392b;
+}
+
+.delete-btn:hover {
+    background-color: #e74c3c;
+}
+
+/* ============================================================
+   BADGES (coloured labels for status and level)
+   ============================================================ */
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.badge-normal, .badge-low {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.badge-review, .badge-medium {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.badge-anomalous, .badge-high {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+/* ============================================================
+   RESULT PAGE: THE BIG SCORE BOX
+   ============================================================ */
+.score-card {
+    text-align: center;
+    border-left: 8px solid #999;
+}
+
+.score-card.score-normal    { border-left-color: var(--green);  background-color: #f3fbf5; }
+.score-card.score-review    { border-left-color: var(--yellow); background-color: #fffaf0; }
+.score-card.score-anomalous { border-left-color: var(--red);    background-color: #fff5f5; }
+
+.score-number {
+    font-size: 54px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.score-number span {
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.score-status {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.score-card.score-normal .score-status    { color: #1e7e34; }
+.score-card.score-review .score-status    { color: #a67500; }
+.score-card.score-anomalous .score-status { color: #b02a37; }
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+
+/* The row of statistic cards */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background-color: var(--card-background);
+    padding: 18px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border-top: 4px solid var(--primary);
+    transition: transform 0.15s;
+}
+
+/* The card rises slightly when the mouse is over it */
+.stat-card:hover {
+    transform: translateY(-3px);
+}
+
+.stat-card.stat-normal    { border-top-color: var(--green); }
+.stat-card.stat-review    { border-top-color: var(--yellow); }
+.stat-card.stat-anomalous { border-top-color: var(--red); }
+
+.stat-label {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.stat-value {
+    font-size: 26px;
+    font-weight: 700;
+}
+
+/* The charts: two side by side, the third one full width */
+.charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 10px;
+}
+
+.charts-grid .chart-full {
+    grid-column: 1 / -1;
+}
+
+.charts-grid h3 {
+    margin: 0 0 12px 0;
+    font-size: 16px;
+}
+
+/* Chart.js needs a box with a fixed height */
+.chart-box {
+    position: relative;
+    height: 280px;
+}
+
+/* ============================================================
+   DEMO BUTTONS AND FILTER BAR
+   ============================================================ */
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 15px 0 22px 0;
+}
+
+.toolbar form {
+    margin: 0;
+}
+
+.toolbar-btn {
+    margin: 0;
+    width: auto;
+    padding: 10px 18px;
+    font-size: 14px;
+}
+
+.toolbar-btn-danger {
+    background-color: #c0392b;
+}
+
+.toolbar-btn-danger:hover {
+    background-color: #e74c3c;
+}
+
+/* ============================================================
+   TABLETS AND PHONES (screens narrower than 800 pixels)
+   Everything inside this block applies ONLY on narrow screens.
+   ============================================================ */
+@media (max-width: 800px) {
+
+    /* ----- Tables turn into stacked cards -----
+       Each row becomes a small card. Each cell shows its column name,
+       taken from the data-label attribute in the HTML. */
+    table.stack thead {
+        display: none;                 /* the column headings are not needed */
+    }
+
+    table.stack,
+    table.stack tbody,
+    table.stack tr,
+    table.stack td {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    table.stack tr {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 4px 12px;
+        margin-bottom: 12px;
+        background-color: white;
+    }
+
+    table.stack td {
+        display: flex;                 /* label on the left, value on the right */
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 9px 0;
+        border-bottom: 1px solid var(--border);
+        text-align: right;
+    }
+
+    table.stack td:last-child {
+        border-bottom: none;
+    }
+
+    /* The column name, printed before each value */
+    table.stack td::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        text-align: left;
+    }
+
+    /* Long explanations: the label sits above the text instead of beside it */
+    table.stack td.explain {
+        display: block;
+        text-align: left;
+    }
+
+    table.stack td.explain::before {
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    /* Bigger tap targets for the buttons and links inside the cards */
+    table.stack .small-link {
+        display: inline-block;
+        padding: 6px 8px;
+        margin-right: 4px;
+    }
+
+    table.stack .delete-btn {
+        padding: 8px 14px;
+    }
+
+    /* ----- Layout of the rest of the page ----- */
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;    /* two statistic cards per row */
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 14px;
+    }
+
+    .stat-value {
+        font-size: 22px;
+    }
+
+    .chart-box {
+        height: 240px;
+    }
+
+    .navbar {
+        padding: 12px 15px;
+    }
+
+    /* The links spread out over the full width under the title */
+    .nav-links {
+        display: flex;
+        width: 100%;
+        gap: 6px;
+    }
+
+    .nav-links a {
+        flex: 1;
+        margin-left: 0;
+        padding: 10px 6px;
+        text-align: center;
+        font-size: 14px;
+    }
+
+    .container {
+        padding: 0 12px;
+        margin: 20px auto;
+    }
+
+    .card {
+        padding: 16px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    .score-number {
+        font-size: 44px;
+    }
+
+    .link-button {
+        margin-bottom: 8px;
+    }
+}
+
+/* ============================================================
+   VERY SMALL PHONES (narrower than 420 pixels)
+   ============================================================ */
+@media (max-width: 420px) {
+    .nav-title {
+        font-size: 16px;
+    }
+
+    .stat-value {
+        font-size: 19px;
+    }
+
+    .stat-label {
+        font-size: 12px;
+    }
+}

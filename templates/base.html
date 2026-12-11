@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Transaction Anomaly Detection{% endblock %}</title>
+
+    <!-- Link our CSS file. url_for builds the correct path for us. -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Navigation bar: appears on EVERY page.
+         The "active" class highlights the link of the page you are on.
+         request.endpoint is the name of the Python function that is running.
+         "logged_in" is True only after the admin has logged in. -->
+    <nav class="navbar">
+        <div class="nav-title"><span class="brand-dot"></span>Transaction Anomaly Detection</div>
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}"
+               class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a>
+            <a href="{{ url_for('transactions') }}"
+               class="{% if request.endpoint in ['transactions', 'show_result'] %}active{% endif %}">Transactions</a>
+            {% if logged_in %}
+                <a href="{{ url_for('add_transaction') }}"
+                   class="{% if request.endpoint == 'add_transaction' %}active{% endif %}">Add Transaction</a>
+                <a href="{{ url_for('logout') }}">Log out</a>
+            {% else %}
+                <a href="{{ url_for('login') }}"
+                   class="{% if request.endpoint == 'login' %}active{% endif %}">Log in</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- Each page puts its own content here -->
+    <main class="container">
+        <!-- One-time messages such as "You are logged in." -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        An "Anomalous" result means a transaction is unusual compared with the user's
+        normal behavior and deserves attention. It does not mean the transaction is fraudulent.
+    </footer>
+
+    <!-- Link our JavaScript file -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

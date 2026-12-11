@@ -1,0 +1,26 @@
+# ---------- Virtual environment (large, and specific to your laptop) ----------
+venv/
+.venv/
+env/
+
+# ---------- Secrets and private settings: NEVER upload these ----------
+.env
+.env.*
+# ...but the safe template with fake values may be uploaded:
+!.env.example
+
+# ---------- The database file (it holds your data) ----------
+database.db
+*.db
+*.sqlite
+*.sqlite3
+
+# ---------- Python's temporary files ----------
+__pycache__/
+*.pyc
+
+# ---------- Editor and system files ----------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

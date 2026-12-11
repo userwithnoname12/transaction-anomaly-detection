@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+    <h1>Dashboard</h1>
+
+    <!-- Demo buttons: only for the logged-in admin -->
+    {% if logged_in %}
+        <div class="toolbar">
+            <form method="POST" action="{{ url_for('load_demo') }}"
+                  onsubmit="return confirm('This will replace ALL existing transactions with demo data. Continue?');">
+                <button type="submit" class="toolbar-btn">Load Demo Data</button>
+            </form>
+            <form method="POST" action="{{ url_for('clear_data') }}"
+                  onsubmit="return confirm('Delete ALL transactions? This cannot be undone.');">
+                <button type="submit" class="toolbar-btn toolbar-btn-danger">Clear All Data</button>
+            </form>
+        </div>
+    {% endif %}
+
+    {% if stats.total == 0 %}
+        <div class="card wide">
+            {% if logged_in %}
+                <p>No transactions yet. Click <strong>Load Demo Data</strong> above,
+                   or <a href="{{ url_for('add_transaction') }}">add a transaction</a>
+                   yourself.</p>
+            {% else %}
+                <p>No transactions yet.
+                   <a href="{{ url_for('login') }}">Log in</a> as the admin to add
+                   transactions or load the demo data.</p>
+            {% endif %}
+        </div>
+    {% else %}
+
+        <!-- Statistic cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total transactions</div>
+                <div class="stat-value">{{ stats.total }}</div>
+            </div>
+            <div class="stat-card stat-normal">
+                <div class="stat-label">Normal</div>
+                <div class="stat-value">{{ stats.normal }}</div>
+            </div>
+            <div class="stat-card stat-review">
+                <div class="stat-label">Requiring review</div>
+                <div class="stat-value">{{ stats.review }}</div>
+            </div>
+            <div class="stat-card stat-anomalous">
+                <div class="stat-label">Anomalous</div>
+                <div class="stat-value">{{ stats.anomalous }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total spending</div>
+                <div class="stat-value">₹{{ "{:,.0f}".format(stats.total_spending) }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Average transaction</div>
+                <div class="stat-value">₹{{ "{:,.2f}".format(stats.average_amount) }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Most common category</div>
+                <div class="stat-value">{{ stats.most_common_category }}</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+            <div class="card wide">
+                <h3>Transactions by status</h3>
+                <div class="chart-box"><canvas id="statusChart"></canvas></div>
+            </div>
+            <div class="card wide">
+                <h3>Spending by category</h3>
+                <div class="chart-box"><canvas id="categoryChart"></canvas></div>
+            </div>
+            <div class="card wide chart-full">
+                <h3>Spending per day</h3>
+                <div class="chart-box"><canvas id="dailyChart"></canvas></div>
+            </div>
+        </div>
+
+        <!-- Recent transactions -->
+        <h2>Recent transactions</h2>
+        <div class="card wide">
+            <table class="stack">
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Date</th><th>Amount</th><th>Category</th>
+                        <th>Location</th><th>Score</th><th>Status</th><th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in stats.recent %}
+                    <tr>
+                        <td data-label="ID">{{ t.id }}</td>
+                        <td data-label="Date">{{ t.date }} {{ t.time }}</td>
+                        <td data-label="Amount">₹{{ "{:,.2f}".format(t.amount) }}</td>
+                        <td data-label="Category">{{ t.category }}</td>
+                        <td data-label="Location">{{ t.location }}</td>
+                        <td data-label="Score">{{ t.anomaly_score if t.anomaly_score is not none else "-" }}</td>
+                        <td data-label="Status">
+                            <span>
+                            {% if t.status %}
+                                <span class="badge badge-{{ t.status|lower }}">{{ t.status }}</span>
+                                {% if t.confirmed_legitimate == 1 %}
+                                    <span class="badge badge-normal">Confirmed</span>
+                                {% endif %}
+                            {% elif t.reasons %}
+                                Not enough history
+                            {% else %}
+                                Not analyzed
+                            {% endif %}
+                            </span>
+                        </td>
+                        <td data-label="Details"><a class="small-link" href="{{ url_for('show_result', transaction_id=t.id) }}">View</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Unusual transactions (with the machine-learning opinion) -->
+        <h2>Unusual transactions</h2>
+        <div class="card wide">
+            {% if stats.unusual %}
+                <table class="stack">
+                    <thead>
+                        <tr>
+                            <th>ID</th><th>Date</th><th>Amount</th><th>Category</th>
+                            <th>Location</th><th>Score</th><th>Status</th><th>ML opinion</th><th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in stats.unusual %}
+                        <tr>
+                            <td data-label="ID">{{ t.id }}</td>
+                            <td data-label="Date">{{ t.date }} {{ t.time }}</td>
+                            <td data-label="Amount">₹{{ "{:,.2f}".format(t.amount) }}</td>
+                            <td data-label="Category">{{ t.category }}</td>
+                            <td data-label="Location">{{ t.location }}</td>
+                            <td data-label="Score">{{ t.anomaly_score }}</td>
+                            <td data-label="Status">
+                                <span>
+                                <span class="badge badge-{{ t.status|lower }}">{{ t.status }}</span>
+                                {% if t.confirmed_legitimate == 1 %}
+                                    <span class="badge badge-normal">Confirmed</span>
+                                {% endif %}
+                                </span>
+                            </td>
+                            <td data-label="ML opinion">
+                                <span>
+                                {% if t.ml_verdict %}
+                                    <!-- Pick a badge colour for the ML verdict -->
+                                    {% if t.ml_verdict == 'Typical' %}
+                                        {% set ml_class = 'low' %}
+                                    {% elif t.ml_verdict == 'Somewhat isolated' %}
+                                        {% set ml_class = 'medium' %}
+                                    {% else %}
+                                        {% set ml_class = 'high' %}
+                                    {% endif %}
+                                    <span class="badge badge-{{ ml_class }}">{{ t.ml_verdict }}</span>
+                                    {{ t.ml_score }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                                </span>
+                            </td>
+                            <td data-label="Details"><a class="small-link" href="{{ url_for('show_result', transaction_id=t.id) }}">Why?</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="hint">Score and Status come from the rule-based detector. ML opinion is the
+                   Isolation Forest's view (0 to 100, higher means easier to isolate from the user's usual behavior).
+                   "Confirmed" means the user marked the transaction as legitimate.</div>
+            {% else %}
+                <p>No unusual transactions found.</p>
+            {% endif %}
+        </div>
+
+        <!-- Load Chart.js, then pass our data to JavaScript.
+             script.js (loaded by base.html) draws the charts. -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+        <script>
+            const dashboardData = {{ stats.chart_data|tojson }};
+        </script>
+
+    {% endif %}
+{% endblock %}

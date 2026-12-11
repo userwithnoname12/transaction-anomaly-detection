@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Log in{% endblock %}
+
+{% block content %}
+    <h1>Log in</h1>
+    <p class="subtitle">Log in to add, edit, or delete transactions.</p>
+
+    {% if error %}
+        <div class="message error">{{ error }}</div>
+    {% endif %}
+
+    <div class="card">
+        <form method="POST" action="{{ url_for('login') }}">
+            <!-- Remembers which page you wanted, so we can take you there after login -->
+            <input type="hidden" name="next" value="{{ next_url }}">
+
+            <label for="password">Admin password</label>
+            <input type="password" id="password" name="password"
+                   autocomplete="current-password" autofocus required>
+
+            <button type="submit">Log in</button>
+        </form>
+    </div>
+{% endblock %}

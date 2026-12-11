@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Transactions{% endblock %}
+
+{% block content %}
+    <h1>Transactions</h1>
+
+    {% if total_count == 0 %}
+        <!-- Nothing in the database at all -->
+        <div class="card wide">
+            {% if logged_in %}
+                <p>No transactions yet.
+                   <a href="{{ url_for('add_transaction') }}">Add your first transaction</a>.
+                </p>
+            {% else %}
+                <p>No transactions yet.
+                   <a href="{{ url_for('login') }}">Log in</a> as the admin to add transactions.
+                </p>
+            {% endif %}
+        </div>
+    {% else %}
+
+        <!-- Search form. method="GET" puts the fields into the address.
+             The hidden field keeps the chosen status filter. -->
+        <div class="card wide" style="margin-bottom: 15px;">
+            <form method="GET" action="{{ url_for('transactions') }}">
+                <input type="hidden" name="status" value="{{ chosen }}">
+                <div class="form-row">
+                    <div>
+                        <label for="q">Search location or category</label>
+                        <input type="text" id="q" name="q"
+                               placeholder="e.g. Delhi or Food" value="{{ q }}">
+                    </div>
+                    <div>
+                        <label for="min_amount">Minimum amount (₹)</label>
+                        <input type="number" id="min_amount" name="min_amount"
+                               min="0" step="0.01" value="{{ min_text }}">
+                    </div>
+                    <div>
+                        <label for="max_amount">Maximum amount (₹)</label>
+                        <input type="number" id="max_amount" name="max_amount"
+                               min="0" step="0.01" value="{{ max_text }}">
+                    </div>
+                    <div>
+                        <label>&nbsp;</label>
+                        <button type="submit" class="toolbar-btn">Search</button>
+                    </div>
+                </div>
+            </form>
+            {% if q or min_text or max_text %}
+                <div class="hint">
+                    <a href="{{ url_for('transactions', status=chosen) }}">Clear search</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Filter bar: the chosen filter looks like a button, the others are links.
+             The search values are passed along, so filter and search work together.
+             (url_for leaves out any value that is None.) -->
+        <div class="toolbar">
+            {% for f in filters %}
+                {% if f == chosen %}
+                    <span class="link-button">{{ f }}</span>
+                {% else %}
+                    <a class="small-link" style="align-self: center;"
+                       href="{{ url_for('transactions', status=f, q=q or None, min_amount=min_text or None, max_amount=max_text or None) }}">{{ f }}</a>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <p>Showing <strong>{{ transactions|length }}</strong> of
+           <strong>{{ total_count }}</strong> transactions</p>
+
+        {% if transactions|length == 0 %}
+            <div class="card wide">
+                <p>No transactions match this search or filter.</p>
+            </div>
+        {% else %}
+            <div class="card wide">
+                <!-- class="stack": on phones each row becomes a card.
+                     data-label gives each value its column name. -->
+                <table class="stack">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Amount</th>
+                            <th>Category</th>
+                            <th>Payment</th>
+                            <th>Location</th>
+                            <th>Score</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in transactions %}
+                        <tr>
+                            <td data-label="ID">{{ t.id }}</td>
+                            <td data-label="Date">{{ t.date }}</td>
+                            <td data-label="Time">{{ t.time }}</td>
+                            <td data-label="Amount">₹{{ "{:,.2f}".format(t.amount) }}</td>
+                            <td data-label="Category">{{ t.category }}</td>
+                            <td data-label="Payment">{{ t.payment_method }}</td>
+                            <td data-label="Location">{{ t.location }}</td>
+                            <td data-label="Score">{{ t.anomaly_score if t.anomaly_score is not none else "-" }}</td>
+                            <td data-label="Status">
+                                <span>
+                                {% if t.status %}
+                                    <span class="badge badge-{{ t.status|lower }}">{{ t.status }}</span>
+                                    {% if t.confirmed_legitimate == 1 %}
+                                        <span class="badge badge-normal">Confirmed</span>
+                                    {% endif %}
+                                {% elif t.reasons %}
+                                    Not enough history
+                                {% else %}
+                                    Not analyzed
+                                {% endif %}
+                                </span>
+                            </td>
+                            <td class="actions" data-label="Actions">
+                                <span>
+                                <a class="small-link" href="{{ url_for('show_result', transaction_id=t.id) }}">View</a>
+                                {% if logged_in %}
+                                    <a class="small-link" href="{{ url_for('edit_transaction', transaction_id=t.id) }}">Edit</a>
+                                    <form method="POST"
+                                          action="{{ url_for('delete_row', transaction_id=t.id) }}"
+                                          onsubmit="return confirm('Delete this transaction?');">
+                                        <button type="submit" class="delete-btn">Delete</button>
+                                    </form>
+                                {% endif %}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    {% endif %}
+{% endblock %}

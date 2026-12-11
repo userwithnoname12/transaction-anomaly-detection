@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+    <h1>{{ page_title }}</h1>
+    <p class="subtitle">{{ subtitle }}</p>
+
+    <!-- Red message if the data was invalid -->
+    {% if error %}
+        <div class="message error">{{ error }}</div>
+    {% endif %}
+
+    <div class="card">
+        <form method="POST" action="{{ form_action }}">
+
+            <!-- Row 1: amount, date, time side by side -->
+            <div class="form-row">
+                <div>
+                    <label for="amount">Amount (₹)</label>
+                    <input type="number" id="amount" name="amount"
+                           step="0.01" min="0.01" value="{{ form.amount }}" required>
+                </div>
+                <div>
+                    <label for="date">Date</label>
+                    <input type="date" id="date" name="date"
+                           value="{{ form.date }}" required>
+                </div>
+                <div>
+                    <label for="time">Time</label>
+                    <input type="time" id="time" name="time"
+                           value="{{ form.time }}" required>
+                </div>
+            </div>
+
+            <!-- Row 2: category and payment method -->
+            <div class="form-row">
+                <div>
+                    <label for="category">Category</label>
+                    <select id="category" name="category" required>
+                        <option value="">-- Select category --</option>
+                        {% for c in categories %}
+                            <option value="{{ c }}" {% if form.category == c %}selected{% endif %}>{{ c }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="payment_method">Payment Method</label>
+                    <select id="payment_method" name="payment_method" required>
+                        <option value="">-- Select payment method --</option>
+                        {% for p in payment_methods %}
+                            <option value="{{ p }}" {% if form.payment_method == p %}selected{% endif %}>{{ p }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Row 3: location -->
+            <label for="location">Location (city)</label>
+            <input type="text" id="location" name="location"
+                   placeholder="e.g. Mumbai" value="{{ form.location }}" required>
+            <div class="hint">Type the city name. Capital letters are fixed automatically.</div>
+
+            <button type="submit">{{ button_text }}</button>
+
+            {% if cancel_url %}
+                <p><a class="small-link" href="{{ cancel_url }}">Cancel</a></p>
+            {% endif %}
+        </form>
+    </div>
+{% endblock %}

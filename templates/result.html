@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Result{% endblock %}
+
+{% block content %}
+    <h1>Analysis Result</h1>
+
+    {% if analysis is none %}
+        <!-- Old transactions saved before analysis existed -->
+        <div class="card wide">
+            <p>This transaction has not been analyzed.</p>
+        </div>
+
+    {% else %}
+
+        {% if transaction.status %}
+            <!-- Big score box. The colour depends on the status. -->
+            <div class="card wide score-card score-{{ transaction.status|lower }}">
+                <div class="score-number">{{ transaction.anomaly_score }}<span> / 100</span></div>
+                <div class="score-status">{{ transaction.status }}</div>
+                <p>{{ analysis.summary }}</p>
+            </div>
+        {% else %}
+            <!-- Not enough history to analyze -->
+            <div class="card wide">
+                <h2>Not enough history yet</h2>
+                <p>{{ analysis.summary }}</p>
+                <p>This transaction was saved and will help the system learn
+                   what normal behavior looks like.</p>
+            </div>
+        {% endif %}
+
+        <!-- The saved transaction -->
+        <h2>Transaction details</h2>
+        <div class="card wide">
+            <table class="stack">
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Amount</th><th>Date</th><th>Time</th>
+                        <th>Category</th><th>Payment</th><th>Location</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td data-label="ID">{{ transaction.id }}</td>
+                        <td data-label="Amount">₹{{ "{:,.2f}".format(transaction.amount) }}</td>
+                        <td data-label="Date">{{ transaction.date }}</td>
+                        <td data-label="Time">{{ transaction.time }}</td>
+                        <td data-label="Category">{{ transaction.category }}</td>
+                        <td data-label="Payment">{{ transaction.payment_method }}</td>
+                        <td data-label="Location">{{ transaction.location }}</td>
+                    </tr>
+                </tbody>
+            </table>
+            {% if logged_in %}
+                <p style="margin-bottom: 0;">
+                    <a class="small-link" href="{{ url_for('edit_transaction', transaction_id=transaction.id) }}">Edit this transaction</a>
+                </p>
+            {% endif %}
+        </div>
+
+        {% if analysis.factor_rows %}
+            <!-- One row per factor -->
+            <h2>Factor breakdown</h2>
+            <div class="card wide">
+                <table class="stack">
+                    <thead>
+                        <tr>
+                            <th>Factor</th><th>Level</th><th>Score</th><th>Explanation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in analysis.factor_rows %}
+                        <tr>
+                            <td data-label="Factor">{{ row.name }}</td>
+                            <td data-label="Level"><span class="badge badge-{{ row.level|lower }}">{{ row.level }}</span></td>
+                            <td data-label="Score">{{ row.score }}</td>
+                            <td class="explain" data-label="Explanation">{{ row.message }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Reasons -->
+            <h2>Why was this flagged?</h2>
+            <div class="card wide">
+                {% if analysis.reasons %}
+                    <ul>
+                        {% for reason in analysis.reasons %}
+                            <li>{{ reason }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>Nothing unusual was found. This looks like normal behavior.</p>
+                {% endif %}
+            </div>
+
+            <!-- "Was this you?" appears only for the logged-in admin,
+                 and only for flagged transactions -->
+            {% if logged_in and transaction.status in ['Review', 'Anomalous'] %}
+                <h2>Was this you?</h2>
+                <div class="card wide">
+                    {% if transaction.confirmed_legitimate == 1 %}
+                        <p><span class="badge badge-normal">Confirmed legitimate</span></p>
+                        <p>You confirmed this transaction. It now counts as part of the user's
+                           normal behavior when new transactions are analyzed. The score and
+                           status above are the detector's original decision and do not change.</p>
+                        <form method="POST" action="{{ url_for('toggle_legitimate', transaction_id=transaction.id) }}">
+                            <button type="submit" class="toolbar-btn toolbar-btn-danger">Undo confirmation</button>
+                        </form>
+                    {% else %}
+                        <p>If you recognize this transaction and it was genuine, you can confirm it.
+                           The system will then include it when it learns what normal looks like.
+                           The score and status above will stay as they are.</p>
+                        <form method="POST" action="{{ url_for('toggle_legitimate', transaction_id=transaction.id) }}">
+                            <button type="submit" class="toolbar-btn">Mark as legitimate</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <!-- The two methods side by side.
+                 Transactions saved before the ML step have no "ml" entry,
+                 so we only show this section when it exists. -->
+            {% if analysis.ml %}
+                <h2>Two methods compared</h2>
+                <div class="card wide">
+                    {% if analysis.ml.enough_data %}
+
+                        <!-- Pick a badge colour for the ML verdict -->
+                        {% if analysis.ml.verdict == 'Typical' %}
+                            {% set ml_class = 'low' %}
+                        {% elif analysis.ml.verdict == 'Somewhat isolated' %}
+                            {% set ml_class = 'medium' %}
+                        {% else %}
+                            {% set ml_class = 'high' %}
+                        {% endif %}
+
+                        <table class="stack">
+                            <thead>
+                                <tr><th>Method</th><th>Score</th><th>Verdict</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td data-label="Method">Rule-based detector (explainable)</td>
+                                    <td data-label="Score">{{ transaction.anomaly_score }} / 100</td>
+                                    <td data-label="Verdict"><span class="badge badge-{{ transaction.status|lower }}">{{ transaction.status }}</span></td>
+                                </tr>
+                                <tr>
+                                    <td data-label="Method">Isolation Forest (machine learning)</td>
+                                    <td data-label="Score">{{ analysis.ml.ml_score }} / 100</td>
+                                    <td data-label="Verdict"><span class="badge badge-{{ ml_class }}">{{ analysis.ml.verdict }}</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <p><strong>{{ analysis.ml.comparison }}</strong></p>
+                        <p class="hint">An Isolation Forest learns the user's history and measures how
+                           easily a transaction can be separated from it. It gives a score but no
+                           reasons, so the rule-based explanation above remains the main result.</p>
+
+                    {% else %}
+                        <p>{{ analysis.ml.message }}</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endif %}
+
+    {% endif %}
+
+    <p>
+        {% if logged_in %}
+            <a class="link-button" href="{{ url_for('add_transaction') }}">Add another transaction</a>
+        {% endif %}
+        <a class="link-button" href="{{ url_for('transactions') }}">View all transactions</a>
+    </p>
+{% endblock %}

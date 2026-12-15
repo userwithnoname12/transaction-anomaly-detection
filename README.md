@@ -42,3 +42,4 @@ Python, Flask, SQLite, pandas, HTML, CSS, JavaScript, Chart.js
 - Flagged (Review or Anomalous) transactions are not used to learn "normal".
 - All thresholds and weights are constants at the top of models/anomaly_detector.py.
 Admin login protects changes.
+Live site: https://khushii1212.pythonanywhere.com
